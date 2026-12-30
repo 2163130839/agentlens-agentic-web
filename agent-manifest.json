@@ -1,0 +1,26 @@
+{
+  "brand": "AgentLens — Open Agentic Web Inspector",
+  "networks": [
+    {
+      "name": "agentlens",
+      "front_man": "agentlens_assistant",
+      "hocon": "./agentlens.network.json",
+      "description": "A grounded assistant for inspecting open agentic websites.",
+      "sample_queries": ["Check my agent website", "How do I fix a failed check?", "Generate a starter manifest"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": { "mode": "open", "deny_origins": [] },
+  "allowed_peers": [],
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["check_site", "get_last_report", "explain_check", "generate_manifest"]
+  },
+  "theme": { "color_scheme": "light", "accent": "coral-teal" },
+  "deployment": "static"
+}

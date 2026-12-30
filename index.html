@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf8f5">
+    <meta name="description" content="A practical inspector for open agentic websites. Check manifest, network, CORS, tool, privacy, and BYOK conformance.">
+    <title>AgentLens — Open Agentic Web Inspector</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="runtime.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="AgentLens home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>agent<span class="brand-lens">lens</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="#inspector">Inspector</a>
+        <a href="#generator">Manifest generator</a>
+        <a href="#agent">Agent chat</a>
+        <a class="nav-cta" href="#peer">Discover peers <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero page-shell">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> OPEN AGENTIC WEB · SITE INSPECTOR</div>
+          <h1>Make your agent<br>website <em>legible.</em></h1>
+          <p class="hero-intro">A clear, practical checkup for the files that make a website agentic. Paste a URL, get a score, and leave with fixes you can actually use.</p>
+          <a class="text-link" href="#inspector">Start with a URL <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a website being inspected by an agent" role="img">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div>
+          <div class="art-card">
+            <div class="art-card-top"><span></span><span></span><span></span><b>agent-manifest.json</b></div>
+            <div class="art-code"><i>{</i><br>&nbsp; <b>"networks"</b>: <strong>[</strong><br>&nbsp;&nbsp; <span>agentlens</span><br>&nbsp; <strong>]</strong><br><i>}</i></div>
+            <div class="art-check"><span>✓</span> readable by agents</div>
+          </div>
+          <div class="art-stamp"><span>GOOD<br>WEB<br>ENERGY</span><b>✳</b></div>
+        </div>
+      </section>
+
+      <section class="inspector-section section-band" id="inspector">
+        <div class="page-shell">
+          <div class="section-heading">
+            <div><div class="eyebrow">01 / CHECK A SITE</div><h2>Does your site speak agent?</h2></div>
+            <p>We fetch the public files your site advertises, then check whether they’re readable, connected, and safe to use.</p>
+          </div>
+          <div class="inspector-grid">
+            <div class="checker-card surface-card">
+              <div class="card-heading"><span class="step-number">01</span><div><h3>Website URL</h3><p>We’ll look for the standard files at the root.</p></div></div>
+              <form id="check-form" class="url-form">
+                <label class="sr-only" for="site-url">Website URL</label>
+                <span class="input-prefix" aria-hidden="true">↗</span>
+                <input id="site-url" type="url" placeholder="https://your-agent-site.com" autocomplete="url" required>
+                <button class="button button-coral" type="submit" id="check-button">Inspect site <span aria-hidden="true">→</span></button>
+              </form>
+              <div class="microcopy"><span class="tiny-lock" aria-hidden="true">⌑</span> Public files only. Your credentials are never requested here.</div>
+              <div class="file-chips" aria-label="Files inspected"><span>agent-manifest.json</span><span>network files</span><span>links.json</span></div>
+            </div>
+            <aside class="why-card">
+              <div class="why-icon">◎</div><div class="eyebrow">WHAT WE LOOK FOR</div>
+              <ul><li>Clear entry point and working network files</li><li>Resolvable agents and tool references</li><li>Grounded instructions and safe data rules</li><li>Browser-readable CORS and BYOK routing</li></ul>
+              <a href="#conformance">See what’s checked <span aria-hidden="true">↗</span></a>
+            </aside>
+          </div>
+
+          <section id="results" class="results-panel" aria-live="polite" aria-atomic="false" hidden>
+            <div class="results-topline"><span class="eyebrow">INSPECTION REPORT</span><button id="download-report" class="button button-outline" type="button">↓ Export Markdown</button></div>
+            <div class="score-row">
+              <div class="score-display"><span id="score-value">—</span><span class="score-outof">/ 100</span></div>
+              <div class="score-message"><h3 id="score-title">Waiting for your first check</h3><p id="report-site"></p></div>
+              <span id="checked-time" class="checked-time"></span>
+            </div>
+            <div class="score-meter"><span id="score-meter-fill"></span></div>
+            <div id="findings-list" class="findings-list"></div>
+          </section>
+          <section id="history-section" class="history-section" hidden>
+            <div class="history-title"><span class="eyebrow">RECENT CHECKS</span><button id="clear-history" class="quiet-button" type="button">Clear history</button></div>
+            <div id="history-list" class="history-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="generator-section page-shell" id="generator">
+        <div class="section-heading">
+          <div><div class="eyebrow">02 / STARTER KIT</div><h2>Give your network a front door.</h2></div>
+          <p>Make a small, editable pair of JSON files for your agent website. No account or build step required.</p>
+        </div>
+        <div class="generator-layout">
+          <form id="generator-form" class="generator-form surface-card">
+            <label>Site or brand name<input id="gen-brand" type="text" value="My Agentic Website" required></label>
+            <div class="field-pair"><label>Network name<input id="gen-network" type="text" value="my-network" required></label><label>Front agent<input id="gen-front" type="text" value="website_assistant" required></label></div>
+            <label>Action names <span class="label-hint">comma separated</span><input id="gen-actions" type="text" value="check_site, get_last_report, explain_check, generate_manifest"></label>
+            <button class="button button-dark" type="submit">Generate starter files <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="generator-output">
+            <div class="output-heading"><div><span class="eyebrow">YOUR DOWNLOADS</span><h3>Ready to make it yours</h3></div><span class="file-icon">{ }</span></div>
+            <p>Two linked JSON files, with an assistant, tool references, BYOK routing, peer policy, and privacy rules.</p>
+            <div id="generator-status" class="generator-status" role="status">Fill in the form and generate your starter files.</div>
+            <div class="download-buttons"><button id="download-manifest" class="button button-outline" type="button" disabled>↓ agent-manifest.json</button><button id="download-network" class="button button-outline" type="button" disabled>↓ agent-network.json</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="agent-section section-band" id="agent">
+        <div class="page-shell agent-layout">
+          <div class="agent-intro">
+            <div class="eyebrow">03 / ASK THE AGENT</div><h2>Get a second set<br>of <em>eyes.</em></h2>
+            <p>AgentLens can run a check, explain a finding, and help you shape a fix. Bring your own model key; it goes directly to the router you choose.</p>
+            <button class="button button-dark" id="open-settings" type="button">AI model settings <span aria-hidden="true">↗</span></button>
+            <div id="key-status" class="key-status"><span class="status-dot"></span> No model key configured</div>
+          </div>
+          <div class="chat-card surface-card">
+            <div class="chat-header"><div class="assistant-avatar">a<span>✳</span></div><div><h3>AgentLens assistant</h3><p><span class="live-dot"></span> Grounded in your inspection</p></div><span class="chat-lock" title="Your key is only sent to your chosen router">⌑</span></div>
+            <div id="chat-messages" class="chat-messages" aria-live="polite"><div class="message assistant-message"><span class="message-kicker">AGENTLENS</span><p>Hi there. Check a site first, then ask me about its results—or tell me what you’re building.</p></div></div>
+            <div id="trace-log" class="trace-log" aria-live="polite"><span>TRACE</span><span>Ready for a grounded request</span></div>
+            <form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">Message AgentLens</label><textarea id="chat-input" data-agent-check="input" rows="1" placeholder="Ask about a site or a check…"></textarea><button id="chat-send" data-agent-check="send" type="submit" aria-label="Send message">↑</button></form>
+            <div class="chat-footnote">BYOK · No key, no call. <button id="inline-settings" class="inline-button" type="button">Configure a model</button></div>
+          </div>
+        </div>
+        <div id="settings-panel" class="settings-panel" hidden>
+          <div class="settings-backdrop" data-close-settings></div>
+          <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <button class="close-button" type="button" data-close-settings aria-label="Close settings">×</button>
+            <div class="eyebrow">YOUR KEY, YOUR ROUTER</div><h2 id="settings-title">AI model settings</h2>
+            <p class="settings-copy">Your key is saved only in this browser and sent only to the router below. Never paste a key into chat.</p>
+            <form id="settings-form">
+              <label>Provider<select id="provider-select"><option value="otari">Otari</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="custom">Custom compatible router</option></select></label>
+              <label>Router base URL<input id="router-url" type="url" placeholder="https://api.example.com/v1" required></label>
+              <label>Model<input id="model-name" type="text" placeholder="model-name" required></label>
+              <label>API key<input id="api-key" type="password" autocomplete="new-password" placeholder="Paste your key to save" spellcheck="false"></label>
+              <div class="settings-note" id="settings-note">Choose a provider and add your key to enable chat.</div>
+              <div class="settings-actions"><button class="button button-coral" type="submit">Save setup</button><button id="delete-setup" class="button button-quiet" type="button">Delete setup</button></div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="peer" class="peer-section page-shell">
+        <div class="peer-copy"><div class="eyebrow">04 / OPEN NETWORK</div><h2>Find another<br><em>front door.</em></h2><p>Discover a peer network’s public name and entry agents. Nothing is fetched until you review and consent to its origin.</p></div>
+        <div class="peer-card surface-card">
+          <div class="peer-card-heading"><div class="peer-symbol">↗</div><div><h3>Peer discovery</h3><p>Read-only · no key sharing</p></div></div>
+          <form id="peer-form" class="peer-form"><label for="peer-url">Peer website URL</label><div class="peer-url-row"><input id="peer-url" type="url" placeholder="https://another-agent-site.com" required><button class="button button-dark" type="submit">Discover <span aria-hidden="true">→</span></button></div></form>
+          <div id="peer-result" class="peer-result" aria-live="polite" hidden></div>
+          <div class="peer-footnote"><span>ⓘ</span> AgentLens asks for consent before making a cross-origin request.</div>
+        </div>
+      </section>
+
+      <section id="conformance" class="conformance-strip">
+        <div class="page-shell conformance-inner"><div><div class="eyebrow">OPEN BY DESIGN</div><h2>Built to be inspected.</h2></div><p>This is a static website with public, machine-readable agent files. It uses no build step. The checker only reads public resources; chat uses your own BYOK setup.</p><a href="agent-manifest.json">View our manifest <span aria-hidden="true">↗</span></a></div>
+      </section>
+    </main>
+
+    <footer class="site-footer page-shell"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>agent<span class="brand-lens">lens</span></span></a><p>Open agentic websites, a little easier to understand.</p><div class="footer-links"><a href="CODEX-PROMPT-v1.md">Project spec</a><a href="README.md">About &amp; run locally</a><a href="LICENSE">MIT license</a></div><span class="footer-version">V1.0 · BUILT FOR THE OPEN WEB</span></footer>
+
+    <dialog id="peer-consent" class="consent-dialog">
+      <form method="dialog" id="consent-form">
+        <div class="eyebrow">ONE QUICK CHECK</div><h2>Before we knock…</h2>
+        <p>AgentLens is about to request <strong id="consent-origin"></strong> for its public <code>agent-manifest.json</code>. Only network names and front-agent names will be shown. Your model key is not sent.</p>
+        <label class="consent-check"><input id="consent-confirm" type="checkbox" required><span>I’m okay with AgentLens requesting this public manifest.</span></label>
+        <div class="consent-actions"><button class="button button-quiet" value="cancel" formnovalidate>Not now</button><button class="button button-coral" id="consent-go" value="confirm">Continue</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>

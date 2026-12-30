@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "description": "A grounded assistant for inspecting open agentic websites and learning how to improve their conformance.",
+    "sample_queries": ["Check my agent website", "How do I fix a failed check?", "Generate a starter manifest"]
+  },
+  "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "agentlens_assistant",
+      "function": {
+        "description": "Inspect an agentic website, report its measured conformance, and explain how to improve it.",
+        "parameters": {
+          "type": "object",
+          "properties": { "request": { "type": "string", "description": "The visitor's question or requested website URL" } },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Use only grounded website_* tool results. When a visitor asks to check a site, call website_check_site with its URL. Never invent scores or findings; use website_get_last_report and website_explain_check for measured results. Explain practical fixes plainly. Do not claim an inspection succeeded unless its tool result confirms it.",
+      "tools": ["website_check_site", "website_get_last_report", "website_explain_check", "website_generate_manifest", "fix_advisor"]
+    },
+    {
+      "name": "fix_advisor",
+      "instructions": "Advise from supplied, grounded check results only. Use website_explain_check to explain a finding and website_generate_manifest to provide a starter repair. Never invent scores, checks, or site details.",
+      "tools": ["website_explain_check", "website_generate_manifest"]
+    },
+    { "name": "website_check_site", "toolbox": "website_check_site" },
+    { "name": "website_get_last_report", "toolbox": "website_get_last_report" },
+    { "name": "website_explain_check", "toolbox": "website_explain_check" },
+    { "name": "website_generate_manifest", "toolbox": "website_generate_manifest" }
+  ],
+  "sly_data": {
+    "rules": [
+      "Never expose secrets, credentials, API keys, or private user data.",
+      "Minimize sensitive data in tool output and do not retain visitor API keys in reports."
+    ]
+  }
+}
