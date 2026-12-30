@@ -21,6 +21,9 @@
     },
     {
       "name": "fix_advisor",
+      "function": {
+        "description": "Explain conformance findings and provide grounded repair guidance."
+      },
       "instructions": "Advise from supplied, grounded check results only. Use website_explain_check to explain a finding and website_generate_manifest to provide a starter repair. Never invent scores, checks, or site details.",
       "tools": ["website_explain_check", "website_generate_manifest"]
     },
