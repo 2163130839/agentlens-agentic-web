@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { checkWebsite, evaluateSiteData, scanForSecrets } from "../checker.js";
+import { checkWebsite, evaluateSiteData, scanForSecrets, siteBaseUrl } from "../checker.js";
 import { generateManifest } from "../site-actions.js";
 
 function conformantFixture() {
@@ -63,6 +63,43 @@ test("detects credential patterns and credential-bearing fields without exposing
   assert.equal(finding.status, "FAIL");
   assert.equal(finding.summary.includes("not-for-public-use"), false);
 });
+
+test("siteBaseUrl strips file names, queries, and hashes", () => {
+  assert.equal(siteBaseUrl("https://example.test/sub/index.html"), "https://example.test/sub/");
+  assert.equal(siteBaseUrl("https://example.test/sub/index.html?mode=test#top"), "https://example.test/sub/");
+  assert.equal(siteBaseUrl("https://example.test/sub?mode=test#top"), "https://example.test/sub/");
+  assert.equal(siteBaseUrl("https://example.test?mode=test#top"), "https://example.test/");
+});
+
+const projectUrl = "https://example.test/agentlens-agentic-web";
+for (const [inputUrl, baseUrl, hocon = "./network.json", networkUrl = `${baseUrl}network.json`] of [
+  [`${projectUrl}/`, `${projectUrl}/`],
+  [projectUrl, `${projectUrl}/`],
+  ["https://example.test/", "https://example.test/"],
+  [`${projectUrl}/`, `${projectUrl}/`, "/net.json", "https://example.test/net.json"],
+  [`${projectUrl}/`, `${projectUrl}/`, "https://cdn.example.test/net.json", "https://cdn.example.test/net.json"],
+]) {
+  test(`checks ${inputUrl} with network path ${hocon}`, async () => {
+    const { manifest, networks, links } = conformantFixture();
+    manifest.networks[0].hocon = hocon;
+    const resources = new Map([
+      [`${baseUrl}agent-manifest.json`, manifest],
+      [`${baseUrl}links.json`, links],
+      [networkUrl, networks[0].data],
+    ]);
+    const requested = [];
+    const fetchMock = async (url) => {
+      requested.push(url);
+      if (!resources.has(url)) return { ok: false, status: 404, statusText: "Not Found" };
+      return { ok: true, json: async () => resources.get(url) };
+    };
+
+    const report = await checkWebsite(inputUrl, fetchMock);
+    assert.deepEqual(requested.sort(), [...resources.keys()].sort());
+    assert.equal(report.url, baseUrl);
+    assert.equal(report.score, 100);
+  });
+}
 
 test("a browser fetch failure is reported as a readability finding", async () => {
   const requested = [];

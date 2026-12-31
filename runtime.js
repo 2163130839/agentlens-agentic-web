@@ -1,5 +1,5 @@
 import { AgentLensActions, restoreLatestReport } from "./site-actions.js";
-import { scanForSecrets } from "./checker.js";
+import { scanForSecrets, siteBaseUrl } from "./checker.js";
 
 const HISTORY_KEY = "agentlens:check-history";
 const SETTINGS_KEY = "agentlens:byok";
@@ -449,7 +449,8 @@ async function loadPeerManifest(url) {
   result.hidden = false;
   result.textContent = "Requesting the public manifest…";
   try {
-    const response = await fetch(`${url.origin}/agent-manifest.json`, { headers: { Accept: "application/json" }, mode: "cors" });
+    const manifestUrl = new URL("agent-manifest.json", siteBaseUrl(url)).href;
+    const response = await fetch(manifestUrl, { headers: { Accept: "application/json" }, mode: "cors" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const manifest = await response.json();
     if (!Array.isArray(manifest.networks)) throw new Error("The manifest has no networks list.");

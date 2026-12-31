@@ -13,6 +13,15 @@ function isWebUrl(value) {
   }
 }
 
+export function siteBaseUrl(input) {
+  const { origin, pathname } = new URL(input);
+  if (pathname.endsWith("/")) return `${origin}${pathname}`;
+  const lastSlash = pathname.lastIndexOf("/");
+  return pathname.slice(lastSlash + 1).includes(".")
+    ? `${origin}${pathname.slice(0, lastSlash + 1)}`
+    : `${origin}${pathname}/`;
+}
+
 function validRouterUrl(value) {
   try {
     return new URL(value).protocol === "https:";
@@ -81,9 +90,9 @@ export function evaluateSiteData({ url, manifest, networks = [], links, errors =
 
   const manifestReadable = isRecord(manifest);
   if (manifestReadable) {
-    findings.push(result("manifest_json", "Manifest JSON", "PASS", "agent-manifest.json was fetched and parsed as JSON.", "Keep the manifest available at the site root."));
+    findings.push(result("manifest_json", "Manifest JSON", "PASS", "agent-manifest.json was fetched and parsed as JSON.", "Keep the manifest at the site's base path."));
   } else {
-    findings.push(result("manifest_json", "Manifest JSON", "FAIL", compactError(errors.manifest) || "The manifest is not a JSON object.", "Publish a valid JSON object at /agent-manifest.json.", '{"brand":"Your agent website","networks":[]}'));
+    findings.push(result("manifest_json", "Manifest JSON", "FAIL", compactError(errors.manifest) || "The manifest is not a JSON object.", "Publish agent-manifest.json as a JSON object at the site's base path.", '{"brand":"Your agent website","networks":[]}'));
   }
 
   const manifestShape = manifestReadable && Array.isArray(manifest.networks) && manifest.networks.length > 0 && manifest.networks.every((network) =>
@@ -267,9 +276,9 @@ export async function checkWebsite(inputUrl, fetchImpl = globalThis.fetch) {
     return evaluateSiteData({ url: inputUrl, errors: { manifest: "Enter a complete website URL, including https://.", corsReadability: false } });
   }
   if (!isWebUrl(target.href)) return evaluateSiteData({ url: target.href, errors: { manifest: "Only HTTP and HTTPS URLs can be inspected.", corsReadability: false } });
-  const origin = target.origin;
-  const manifestUrl = `${origin}/agent-manifest.json`;
-  const linksUrl = `${origin}/links.json`;
+  const baseUrl = siteBaseUrl(target);
+  const manifestUrl = new URL("agent-manifest.json", baseUrl).href;
+  const linksUrl = new URL("links.json", baseUrl).href;
   const [manifestResult, linksResult] = await Promise.all([fetchJson(manifestUrl, fetchImpl), fetchJson(linksUrl, fetchImpl)]);
   const manifest = manifestResult.data;
   const declarations = isRecord(manifest) && Array.isArray(manifest.networks) ? manifest.networks : [];
@@ -277,7 +286,7 @@ export async function checkWebsite(inputUrl, fetchImpl = globalThis.fetch) {
     if (!isRecord(declared) || typeof declared.hocon !== "string") return { declared, error: "Network hocon path is missing." };
     let networkUrl;
     try {
-      networkUrl = new URL(declared.hocon, `${origin}/`).href;
+      networkUrl = new URL(declared.hocon, baseUrl).href;
       if (!isWebUrl(networkUrl)) throw new Error("Only HTTP and HTTPS network files can be fetched.");
     } catch {
       return { declared, error: "Network hocon path is not a valid URL." };
@@ -286,7 +295,7 @@ export async function checkWebsite(inputUrl, fetchImpl = globalThis.fetch) {
     return { declared, url: networkUrl, ...fetched };
   }));
   return evaluateSiteData({
-    url: target.origin,
+    url: baseUrl,
     manifest,
     networks: networkResults,
     links: linksResult.data,
